@@ -4,6 +4,7 @@ import { ProductCarousel } from "@/components/sections/product-carousel";
 import { FeatureStory } from "@/components/sections/feature-story";
 import { PromoTiles } from "@/components/sections/promo-tiles";
 import { ValueProps } from "@/components/sections/value-props";
+import { HomeRecentlyViewed } from "./home-recently-viewed";
 
 export default function HomePage() {
   return (
@@ -12,6 +13,7 @@ export default function HomePage() {
       <CategoryRow />
       <ProductCarousel />
       <FeatureStory />
+      <HomeRecentlyViewed />
       <PromoTiles />
       <ValueProps />
     </main>

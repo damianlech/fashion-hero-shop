@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { FilterSidebar, type GenderFilter, type PriceRange } from "@/components/filter-sidebar";
 import { ProductCard } from "@/components/product-card";
-import { ChevronDownIcon, CloseIcon } from "@/components/icons";
+import { ChevronDownIcon, CloseIcon, SearchIcon } from "@/components/icons";
 import type { Product, ShoeType, ShoeMaterial } from "@/types";
 import { getSeller } from "@/data/sellers";
 
@@ -34,6 +34,7 @@ export function CollectionView({ products, collectionName, initialSellerSlug }: 
   );
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const filtered = useMemo(() => {
     let result = products;
@@ -64,6 +65,10 @@ export function CollectionView({ products, collectionName, initialSellerSlug }: 
         .map((s) => s!.id);
       result = result.filter((p) => sellerIds.includes(p.sellerId));
     }
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      result = result.filter((p) => p.name.toLowerCase().includes(q));
+    }
 
     switch (sort) {
       case "price-asc":
@@ -82,7 +87,7 @@ export function CollectionView({ products, collectionName, initialSellerSlug }: 
     }
 
     return result;
-  }, [products, gender, sort, priceRange, shoeTypes, materials, sizes, sellerSlugs]);
+  }, [products, gender, sort, priceRange, shoeTypes, materials, sizes, sellerSlugs, searchQuery]);
 
   const activeFilterCount =
     (gender !== "all" ? 1 : 0) +
@@ -171,13 +176,27 @@ export function CollectionView({ products, collectionName, initialSellerSlug }: 
         {/* Main content */}
         <div className="flex-1 min-w-0">
           {/* Sort bar */}
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-black/10">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b border-black/10 gap-4 flex-wrap">
             <div>
               <h2 className="text-2xl font-light text-charcoal">{collectionName}</h2>
               <p className="text-[12px] text-warm-gray mt-0.5">
                 {filtered.length} product{filtered.length !== 1 ? "s" : ""}
               </p>
             </div>
+
+            <div className="flex items-center gap-3 ml-auto">
+              {/* Inline search */}
+              <div className="relative">
+                <SearchIcon className="h-3.5 w-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-warm-gray pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search products"
+                  aria-label="Search products in this collection"
+                  className="pl-8 pr-3 py-1.5 text-[12px] border border-black/15 rounded-full focus:outline-none focus:border-charcoal transition-colors w-36 sm:w-48 bg-white"
+                />
+              </div>
 
             {/* Sort dropdown */}
             <div className="relative hidden sm:block">
@@ -208,6 +227,7 @@ export function CollectionView({ products, collectionName, initialSellerSlug }: 
                   ))}
                 </div>
               )}
+            </div>
             </div>
           </div>
 
